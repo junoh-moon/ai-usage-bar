@@ -354,6 +354,7 @@ class UsageViewModel: ObservableObject {
 @main
 struct AIUsageBarApp: App {
     @StateObject private var vm = UsageViewModel()
+    @StateObject private var updater = Updater()
 
     init() {
         NSApplication.shared.setActivationPolicy(.accessory)
@@ -361,7 +362,7 @@ struct AIUsageBarApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            PopoverContentView(vm: vm)
+            PopoverContentView(vm: vm, updater: updater)
         } label: {
             Image(nsImage: vm.menuBarImage)
         }
@@ -372,6 +373,15 @@ struct AIUsageBarApp: App {
 // MARK: - 팝오버 UI
 struct PopoverContentView: View {
     @ObservedObject var vm: UsageViewModel
+    @ObservedObject var updater: Updater
+
+    private var footerText: String {
+        switch updater.status {
+        case .installing(let v): return "v\(v)로 업데이트 중…"
+        case .failed: return "v\(updater.currentVersion) · 업데이트 실패"
+        case .idle: return "v\(updater.currentVersion) · 5분마다 자동 갱신"
+        }
+    }
 
     var body: some View {
         VStack(spacing: 12) {
@@ -398,9 +408,10 @@ struct PopoverContentView: View {
             Divider()
 
             HStack {
-                Text("5분마다 자동 갱신")
+                Text(footerText)
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
+                    .help({ if case .failed(let msg) = updater.status { return msg }; return "" }())
                 Spacer()
                 Button("종료") {
                     NSApplication.shared.terminate(nil)
