@@ -18,32 +18,20 @@ A macOS menu bar app that shows subscription usage for **Claude Code**, **Codex*
 
 In the menu bar, Claude Code shows the all-models limits only; per-model weekly limits (e.g. Fable) are listed in the popover.
 
-## Build & install
+## Install
 
-Requires macOS 13+ and Swift 5.9+.
+1. Download `AIUsageBar-<version>.dmg` from [Releases](https://github.com/junoh-moon/ai-usage-bar/releases).
+2. Drag `AIUsageBar.app` into `Applications`.
+3. The app is self-signed (not notarized), so on first launch right-click it → **Open**,
+   or run `xattr -dr com.apple.quarantine /Applications/AIUsageBar.app`.
 
-```bash
-swift build -c release
+To build from source (macOS 13+, Swift 5.9+): `scripts/build-app.sh` → `dist/AIUsageBar.app`.
 
-# Create an app bundle (first time only)
-mkdir -p /Applications/AIUsageBar.app/Contents/MacOS
-cat > /Applications/AIUsageBar.app/Contents/Info.plist <<'EOF'
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>CFBundleExecutable</key><string>AIUsageBar</string>
-  <key>CFBundleIdentifier</key><string>com.local.AIUsageBar</string>
-  <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleName</key><string>AIUsageBar</string>
-  <key>LSUIElement</key><true/>
-</dict>
-</plist>
-EOF
+## Releasing
 
-cp .build/release/AIUsageBar /Applications/AIUsageBar.app/Contents/MacOS/
-codesign --force -s - /Applications/AIUsageBar.app
-open /Applications/AIUsageBar.app
-```
+Push a `v*` tag (or run the *Release DMG* workflow manually). CI signs every release with the
+single certificate pinned in `scripts/build-app.sh` (`RELEASE_CERT_SHA1`), so macOS keeps
+treating updates as the same app and previously granted permissions stay valid.
+Never replace this certificate.
 
 Plan labels (e.g. `Ultra ($200)`) are hardcoded in `Sources/AIUsageApp.swift`; edit them to match your subscriptions.
