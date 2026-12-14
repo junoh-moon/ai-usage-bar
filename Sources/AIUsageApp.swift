@@ -189,7 +189,7 @@ enum UsageService {
         }
 
         // 예: "Current week (all models): 28% used · resets Dec 11 at 7pm (Asia/Seoul)"
-        let regex = try! NSRegularExpression(pattern: #"^Current (.+?): (\d+(?:\.\d+)?)% used(?: · resets (.+?))?(?: \([^)]*\))?$"#,
+        let regex = try! NSRegularExpression(pattern: #"^Current (.+?): (\d+(?:\.\d+)?)% used(?: · day \d+ of \d+)?(?: · resets (.+?))?(?: \([^)]*\))?$"#,
                                              options: .anchorsMatchLines)
         let ns = text as NSString
         var items: [LimitItem] = []
